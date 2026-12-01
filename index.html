@@ -235,5 +235,60 @@ f.parentNode.insertBefore(j,f);
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Privacy Choices -->
+<div class="privacy-controls">
+  <button type="button" id="ec-consent-open" class="privacy-btn">
+    Privacy Choices
+  </button>
+</div>
+
+<!-- Consent Popup -->
+<div id="ec-consent-modal" class="consent-modal" hidden>
+  <div class="consent-box" role="dialog"
+       aria-modal="true" aria-labelledby="consent-title">
+
+    <button type="button" id="ec-consent-close"
+            class="consent-close" aria-label="Close">
+      &times;
+    </button>
+
+    <h2 id="consent-title">Your Privacy Choices</h2>
+
+    <p>
+      Choose how Ember & Clay can use cookies to improve your
+      experience and measure advertising performance.
+    </p>
+
+    <div class="consent-option">
+      <div>
+        <strong>Analytics Cookies</strong>
+        <p>Help us understand website visits and activity.</p>
+      </div>
+      <input type="checkbox" id="ec-analytics">
+    </div>
+
+    <div class="consent-option">
+      <div>
+        <strong>Advertising Cookies</strong>
+        <p>Help us measure ads and improve advertising.</p>
+      </div>
+      <input type="checkbox" id="ec-advertising">
+    </div>
+
+    <div class="consent-actions">
+      <button type="button" id="ec-consent-reject">
+        Reject All
+      </button>
+
+      <button type="button" id="ec-consent-save">
+        Save Choices
+      </button>
+
+      <button type="button" id="ec-consent-accept">
+        Accept All
+      </button>
+    </div>
+  </div>
+</div>
 </body>
 </html>

@@ -673,3 +673,94 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+/* Privacy Choices */
+.privacy-controls {
+  text-align: center;
+  padding: 15px;
+  background: #f7f2ea;
+}
+
+.privacy-btn {
+  background: transparent;
+  border: 1px solid #b4532f;
+  color: #b4532f;
+  padding: 9px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.consent-modal[hidden] {
+  display: none !important;
+}
+
+.consent-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.consent-box {
+  position: relative;
+  background: #fff;
+  color: #333;
+  width: 100%;
+  max-width: 500px;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 10px 35px rgba(0,0,0,.2);
+}
+
+.consent-box h2 {
+  margin-top: 0;
+}
+
+.consent-close {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.consent-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border-top: 1px solid #ddd;
+  padding: 15px 0;
+}
+
+.consent-option p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+.consent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.consent-actions button {
+  padding: 10px 13px;
+  border: 1px solid #b4532f;
+  border-radius: 5px;
+  cursor: pointer;
+  background: #fff;
+  color: #b4532f;
+}
+
+#ec-consent-accept {
+  background: #b4532f;
+  color: #fff;
+}

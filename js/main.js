@@ -571,3 +571,86 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+/* Ember & Clay Consent Management */
+(function () {
+  const modal = document.getElementById("ec-consent-modal");
+  const openBtn = document.getElementById("ec-consent-open");
+
+  if (!modal || !openBtn) return;
+
+  const analytics = document.getElementById("ec-analytics");
+  const advertising = document.getElementById("ec-advertising");
+
+  function saveCookie(name, value) {
+    document.cookie =
+      name + "=" + value +
+      "; max-age=15552000; path=/; SameSite=Lax; Secure";
+  }
+
+  function getCookie(name) {
+    const match = document.cookie.match(
+      new RegExp("(?:^|; )" + name + "=([^;]*)")
+    );
+    return match ? decodeURIComponent(match[1]) : null;
+  }
+
+  function updateConsent(analyticsValue, advertisingValue) {
+    saveCookie("ec_consent_analytics", analyticsValue);
+    saveCookie("ec_consent_ads", advertisingValue);
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () {
+      window.dataLayer.push(arguments);
+    };
+
+    window.gtag("consent", "update", {
+      analytics_storage: analyticsValue,
+      ad_storage: advertisingValue,
+      ad_user_data: advertisingValue,
+      ad_personalization: advertisingValue
+    });
+
+    window.dataLayer.push({
+      event: "consent_preferences_updated",
+      analytics_consent: analyticsValue,
+      advertising_consent: advertisingValue
+    });
+
+    modal.hidden = true;
+  }
+
+  function openModal() {
+    analytics.checked =
+      getCookie("ec_consent_analytics") === "granted";
+
+    advertising.checked =
+      getCookie("ec_consent_ads") === "granted";
+
+    modal.hidden = false;
+  }
+
+  openBtn.addEventListener("click", openModal);
+
+  document.getElementById("ec-consent-close")
+    .addEventListener("click", function () {
+      modal.hidden = true;
+    });
+
+  document.getElementById("ec-consent-accept")
+    .addEventListener("click", function () {
+      updateConsent("granted", "granted");
+    });
+
+  document.getElementById("ec-consent-reject")
+    .addEventListener("click", function () {
+      updateConsent("denied", "denied");
+    });
+
+  document.getElementById("ec-consent-save")
+    .addEventListener("click", function () {
+      updateConsent(
+        analytics.checked ? "granted" : "denied",
+        advertising.checked ? "granted" : "denied"
+      );
+    });
+})();

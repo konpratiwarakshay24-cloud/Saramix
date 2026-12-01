@@ -571,86 +571,145 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
-/* Ember & Clay Consent Management */
+
+/* =====================================================
+   EMBER & CLAY - CONSENT MANAGEMENT
+   ===================================================== */
+
 (function () {
-  const modal = document.getElementById("ec-consent-modal");
-  const openBtn = document.getElementById("ec-consent-open");
+  "use strict";
 
-  if (!modal || !openBtn) return;
+  const CONSENT_COOKIE_DAYS = 180;
 
-  const analytics = document.getElementById("ec-analytics");
-  const advertising = document.getElementById("ec-advertising");
+  function getCookie(name) {
+    const prefix = name + "=";
+    const cookies = document.cookie.split(";");
+
+    for (let cookie of cookies) {
+      cookie = cookie.trim();
+      if (cookie.startsWith(prefix)) {
+        return decodeURIComponent(cookie.substring(prefix.length));
+      }
+    }
+
+    return null;
+  }
 
   function saveCookie(name, value) {
     document.cookie =
-      name + "=" + value +
-      "; max-age=15552000; path=/; SameSite=Lax; Secure";
+      name + "=" + encodeURIComponent(value) +
+      "; max-age=" + (CONSENT_COOKIE_DAYS * 24 * 60 * 60) +
+      "; path=/; SameSite=Lax; Secure";
   }
 
-  function getCookie(name) {
-    const match = document.cookie.match(
-      new RegExp("(?:^|; )" + name + "=([^;]*)")
-    );
-    return match ? decodeURIComponent(match[1]) : null;
-  }
+  // Initialise Google Consent Mode before tag loading where possible.
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () {
+    window.dataLayer.push(arguments);
+  };
 
-  function updateConsent(analyticsValue, advertisingValue) {
-    saveCookie("ec_consent_analytics", analyticsValue);
-    saveCookie("ec_consent_ads", advertisingValue);
+  const analyticsConsent =
+    getCookie("ec_consent_analytics") || "denied";
 
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = window.gtag || function () {
-      window.dataLayer.push(arguments);
-    };
+  const advertisingConsent =
+    getCookie("ec_consent_ads") || "denied";
 
-    window.gtag("consent", "update", {
-      analytics_storage: analyticsValue,
-      ad_storage: advertisingValue,
-      ad_user_data: advertisingValue,
-      ad_personalization: advertisingValue
-    });
+  window.gtag("consent", "default", {
+    analytics_storage: analyticsConsent,
+    ad_storage: advertisingConsent,
+    ad_user_data: advertisingConsent,
+    ad_personalization: advertisingConsent
+  });
 
-    window.dataLayer.push({
-      event: "consent_preferences_updated",
-      analytics_consent: analyticsValue,
-      advertising_consent: advertisingValue
-    });
+  function initConsentManager() {
+    const modal = document.getElementById("ec-consent-modal");
+    const openBtn = document.getElementById("ec-consent-open");
+    const closeBtn = document.getElementById("ec-consent-close");
+    const acceptBtn = document.getElementById("ec-consent-accept");
+    const rejectBtn = document.getElementById("ec-consent-reject");
+    const saveBtn = document.getElementById("ec-consent-save");
+    const analytics = document.getElementById("ec-analytics");
+    const advertising = document.getElementById("ec-advertising");
 
-    modal.hidden = true;
-  }
+    if (
+      !modal || !openBtn || !closeBtn ||
+      !acceptBtn || !rejectBtn || !saveBtn ||
+      !analytics || !advertising
+    ) {
+      console.error("Consent Manager: Required HTML elements are missing.");
+      return;
+    }
 
-  function openModal() {
-    analytics.checked =
-      getCookie("ec_consent_analytics") === "granted";
+    function openModal() {
+      analytics.checked =
+        getCookie("ec_consent_analytics") === "granted";
 
-    advertising.checked =
-      getCookie("ec_consent_ads") === "granted";
+      advertising.checked =
+        getCookie("ec_consent_ads") === "granted";
 
-    modal.hidden = false;
-  }
+      modal.hidden = false;
+    }
 
-  openBtn.addEventListener("click", openModal);
-
-  document.getElementById("ec-consent-close")
-    .addEventListener("click", function () {
+    function closeModal() {
       modal.hidden = true;
-    });
+    }
 
-  document.getElementById("ec-consent-accept")
-    .addEventListener("click", function () {
+    function updateConsent(analyticsValue, advertisingValue) {
+      saveCookie("ec_consent_analytics", analyticsValue);
+      saveCookie("ec_consent_ads", advertisingValue);
+
+      window.gtag("consent", "update", {
+        analytics_storage: analyticsValue,
+        ad_storage: advertisingValue,
+        ad_user_data: advertisingValue,
+        ad_personalization: advertisingValue
+      });
+
+      window.dataLayer.push({
+        event: "consent_preferences_updated",
+        analytics_consent: analyticsValue,
+        advertising_consent: advertisingValue
+      });
+
+      closeModal();
+    }
+
+    openBtn.addEventListener("click", openModal);
+    closeBtn.addEventListener("click", closeModal);
+
+    acceptBtn.addEventListener("click", function () {
       updateConsent("granted", "granted");
     });
 
-  document.getElementById("ec-consent-reject")
-    .addEventListener("click", function () {
+    rejectBtn.addEventListener("click", function () {
       updateConsent("denied", "denied");
     });
 
-  document.getElementById("ec-consent-save")
-    .addEventListener("click", function () {
+    saveBtn.addEventListener("click", function () {
       updateConsent(
         analytics.checked ? "granted" : "denied",
         advertising.checked ? "granted" : "denied"
       );
     });
+
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !modal.hidden) {
+        closeModal();
+      }
+    });
+
+    console.log("Ember & Clay Consent Manager initialized.");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initConsentManager);
+  } else {
+    initConsentManager();
+  }
 })();
